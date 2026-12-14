@@ -1,22 +1,27 @@
-# JS Ventures review build
+# JS Ventures on Vercel
 
-Run python3 build.py to refresh the HTML and offer catalogue after editing the templates. Publish only the HTML, JS, site.css and logo.svg. Never serve the SQLite database or private operator files. Prices and scope are draft estimates. Confirm policies, pricing, domain and processing arrangements before launch.
+Import the repository root with the small-business-redesign branch for preview. The generated HTML is checked in. Run python3 build.py after editing templates. The Vercel build uses Node, with no Python runtime or third-party packages required. npm run build outputs the static pages to dist. The api/order.js function runs separately. npm test uses mocks and makes no provider calls.
 
-Requests open WhatsApp or email with a draft. Sending is deliberate. There is no card collection, automatic payment verification or recurring debit. Confirm scope first and arrange Ziina links manually. Record a payment only after verifying it with the processor.
+## Orders
 
-## Optional order service
+Connect a persistent Upstash Redis database via Vercel Marketplace. Use separate databases for preview and production with eviction disabled. The function and operator CLI read KV_REST_API_URL and KV_REST_API_TOKEN or UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN. Keep write tokens server-side only. Redeploy after configuration. Until then, WhatsApp and email requests work independently and the portal displays a fallback.
 
-Mount orders:application at POST /api/order using a Python WSGI host behind HTTPS on the same origin. Set JSV_DB to a private persistent path outside the project. Configure request limits, backups, deletion and access controls before accepting customer information. Static hosting alone cannot track orders. The development listener runs with python3 orders.py serve on loopback port 8098.
-
-After confirming a quote use the operator CLI with a service name and a positive whole AED total. Keep the returned operator ID. Supply the random private access code directly to the customer via a verified channel. Anyone with this code can review and approve this order. The portal is per order, without customer logins. Use only protected HTTPS file links. Do not include sensitive personal information in service names.
+Checkout prepares a request. The customer chooses where to send it. After agreeing scope and price, run these commands on a trusted operator machine with matching environment variables. Record the operator reference separately. Share the private customer code securely with the customer. Anyone with the code can view and approve that order. For lost codes, revoke the old record before reissuing access. Use only protected HTTPS delivery links. Keep personal data out of service titles.
 
 ```
-python3 orders.py new "One-page website" 349
-python3 orders.py OPERATOR_ID paid deposit
-python3 orders.py OPERATOR_ID draft https://example.org/private-draft
-# Customer chooses approve or revise on portal.html. Repeat draft for revisions.
-python3 orders.py OPERATOR_ID paid balance
-python3 orders.py OPERATOR_ID deliver https://example.org/private-delivery
+node scripts/orders.mjs new "One-page website" 349
+node scripts/orders.mjs show REFERENCE
+node scripts/orders.mjs paid REFERENCE deposit
+node scripts/orders.mjs draft REFERENCE https://example.org/protected-draft
+# Customer approves or requests changes at portal.html. Repeat draft after revisions.
+node scripts/orders.mjs paid REFERENCE balance
+node scripts/orders.mjs deliver REFERENCE https://example.org/protected-final
 ```
 
-The four languages refer to customer support. The current site copy is in English.
+Use whole AED totals. Production payments are manual. Arrange Ziina payment links separately and verify each payment before recording it. No automatic charge, webhook or subscription. Review pricing, policies, provider terms, access controls, backups, data retention and rate limits before launch.
+
+## Optional preview test payments
+
+Set JSV_SANDBOX=1 on the preview and local operator CLI, ZIINA_API_KEY on the preview server, and JSV_SITE_URL to the HTTPS preview origin. Never enable sandbox settings in production. Create a fresh test order. In place of each paid command, use the private code in the portal and select the test payment button. After completing the hosted test, re-enter the code. The server verifies the payment intent ID, status, AED currency and expected amount on lookup. Test payment creation always uses test=true and is disabled on Vercel production. No live integration has been verified.
+
+Support is available in four languages. Website copy is English.

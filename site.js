@@ -87,21 +87,25 @@ if(form) {
     show('<h3>Ready to send</h3><p style="white-space:pre-line">'+esc(msg)+'</p><p>Nothing has been submitted yet. Send this request using one of the options below.</p>'+send(msg));
   };
 }
-async function lookup(code,decision=''){
+async function lookup(code,decision='',version){
   show('Checking order…');
   try{
-    const r=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,decision}),cache:'no-store'});
+    const r=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,decision,version}),cache:'no-store'});
     if(r.status===404&&r.headers.get('content-type')?.includes('json'))return show('Code not found. Check the code in your order confirmation.');
+    if(r.status===409)return show('Order changed or test mode unavailable. Reopen your order for the latest status.');
+    if(r.status===400)return show('Please check the private code in your confirmation.');
     if(!r.ok)throw Error();
     const data=await r.json();
     if(form.elements.code.value!==code)return;
-    show('<small>Confirmed order</small><h3>'+esc(data.name)+'</h3><p>'+esc(data.status)+'</p>'+row('Agreed fee',money(data.total))+row('Payments received',money(data.paid))+
+    show((data.sandbox?'<small>Test order · No real payments</small>':'<small>Confirmed order</small>')+'<h3>'+esc(data.name)+'</h3><p>'+esc(data.status)+'</p>'+row('Agreed fee',money(data.total))+row('Payments received',money(data.paid))+
       row('Outstanding',money(data.total-data.paid))+'<h3>History</h3>'+data.history.map(e=>'<p>'+esc(e)+'</p>').join('')+
+      (data.testStage?'<p>Test mode only. Keep your code to reopen this order after returning from Ziina.</p>'+(data.testLink?'<a class="btn hot" href="'+esc(data.testLink)+'">Continue to Ziina test ↗</a>':'<button id="testpay">Test '+esc(data.testStage)+' with Ziina</button>'):'')+
       (data.url?'<a target="_blank" rel="noopener noreferrer" href="'+esc(data.url)+'">Open deliverable ↗</a>':'')+
       (data.status==='Ready for review'?'<div class="actions"><button id="approve">Approve work</button><button id="revise">Request changes</button></div>':'')+send('Question about my '+data.name+' project.'));
+    if($('#testpay'))$('#testpay').onclick=()=>lookup(code,'test',data.version);
     if($('#approve')){
-      $('#approve').onclick=()=>{if(confirm('Approve this draft for final delivery?'))lookup(code,'approve')};
-      $('#revise').onclick=()=>lookup(code,'revise');
+      $('#approve').onclick=()=>{if(confirm('Approve this draft for final delivery?'))lookup(code,'approve',data.version)};
+      $('#revise').onclick=()=>lookup(code,'revise',data.version);
     }
   }catch{show('Tracking is unavailable on this preview. <a href="contact.html">Contact us for an update.</a>')}
 }
