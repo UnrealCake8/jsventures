@@ -16,19 +16,19 @@ if (plan) {
     }
     const budget=Number(amount.value), g=Number(goal.value);
     const choices=[
-      budget>=349 ? ['maps','meta'] : budget>=249 ? ['meta'] : ['maps','chat'],
+      budget>=offers.maps[1]+offers.meta[1]+50 ? ['maps','meta'] : budget>=offers.meta[1]+50 ? ['meta'] : ['maps','chat'],
       ['launch'],['online'],['google'],['optimise']
     ][g];
     let left=budget;
     const selected=[];
     for(const id of choices) {
-      if(left>=offers[id][1] && (id!=='google'||left>=299)) {
+      if(left>=offers[id][1] && (id!=='google'||left>=offers.google[1]+50)) {
         selected.push(id);
         left-=offers[id][1];
       }
     }
     if(!selected.length) {
-      const alt=[['chat'],['maps','chat'],['web','chat'],['seo'],['seo']][g].find(id=>offers[id][1]<=budget);
+      const alt=[['chat','web'],['maps','chat','web'],['web','chat'],['seo','web'],['seo','web']][g].find(id=>offers[id][1]<=budget);
       if(alt){selected.push(alt);left-=offers[alt][1];}
     }
     const ads=selected.some(id=>['meta','google'].includes(id));
@@ -108,4 +108,12 @@ async function lookup(code,decision='',version){
       $('#revise').onclick=()=>lookup(code,'revise',data.version);
     }
   }catch{show('Tracking is unavailable on this preview. <a href="contact.html">Contact us for an update.</a>')}
+}
+
+for (const example of document.querySelectorAll('.sample')) {
+  const choice=example.querySelector('select');
+  const message=example.querySelector('output');
+  const preview=()=>{message.textContent=message.dataset.message.replace('{choice}',choice.value)};
+  choice.addEventListener('change',preview);
+  preview();
 }
