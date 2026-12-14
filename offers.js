@@ -36,16 +36,10 @@ const offers = {
     "Monitor one Google or Meta campaign, check budget pacing and adjust targeting with your approval."
   ],
   "web": [
-    "One-page website",
+    "Website development",
     34,
-    "Give customers one link to share",
-    "A working, mobile-friendly website with your offer, business details, tap-to-call and WhatsApp links. Hosting and domain costs are separate."
-  ],
-  "five": [
-    "Five-page website",
-    70,
-    "Give each service space to explain itself",
-    "Up to five mobile-friendly pages, contact links and basic search titles. Domain and hosting are separate."
+    "One flat fee for any number of pages",
+    "A complete, mobile-friendly website with as many pages as you need, navigation, business details and contact links. The AED 34 fee covers the whole website. Domain and hosting costs are separate."
   ],
   "chat": [
     "WhatsApp Business setup",
@@ -75,7 +69,7 @@ const offers = {
     "Online",
     119,
     "Open your online storefront",
-    "A one-page website, Google Business Profile, WhatsApp Business and basic on-page SEO. Domain and hosting are separate."
+    "A complete website with unlimited pages, Google Business Profile, WhatsApp Business and basic on-page SEO. Domain and hosting are separate."
   ],
   "promote": [
     "Promote",

@@ -37,7 +37,7 @@ if (plan) {
     const brief='My budget is '+money(budget)+' to '+goal.selectedOptions[0].text.toLowerCase()+'. '+lines.map(l=>l.join(' — ')).join(', ');
     plan.innerHTML=(selected.length?'':'<a href="review.html">Start with a free marketing review ↗</a>')+
       lines.map(l=>row(...l)).join('')+'<div class="sum">'+row('Total budget',money(budget))+'</div>'+
-      '<p class="note">Estimated fees. '+(ads?'Pay ad spend directly to the platform.':'Keep unused funds for later.')+'</p>'+send(brief);
+      '<p class="note">Suggested allocation. '+(ads?'Pay ad spend directly to the platform.':'Keep unused funds for later.')+'</p>'+send(brief);
   }
   range.oninput=()=>{amount.value=range.value;calculate()};
   amount.oninput=()=>{range.value=amount.value;calculate()};
@@ -49,10 +49,11 @@ const bill=$('#invoice');
 if(bill){
   const field=form.querySelector('select');
   const key=new URLSearchParams(location.search).get('item');
-  if(Object.hasOwn(offers,key)) field.value=key;
+  if(key==='five') field.value='web';
+  else if(Object.hasOwn(offers,key)) field.value=key;
   field.onchange=()=>{
     const [name,price,,detail]=offers[field.value];
-    bill.innerHTML='<small>Estimated service fee</small><h3>'+name+'</h3><p>'+detail+'</p>'+row('Total',money(price))+row('25% deposit',money(price/4))+row('75% after approval',money(price*.75))+'<p class="note">Advertising spend is separate. No money is collected here. We confirm your brief and arrange a Ziina payment link separately.</p>';
+    bill.innerHTML='<small>'+(field.value==='web'?'Fixed website fee':'Estimated service fee')+'</small><h3>'+name+'</h3><p>'+detail+'</p>'+row('Total',money(price))+row('25% deposit',money(price/4))+row('75% after approval',money(price*.75))+'<p class="note">Advertising spend is separate. No money is collected here. We confirm your brief and arrange a Ziina payment link separately.</p>';
   };
   field.onchange();
 }
@@ -71,7 +72,7 @@ if(form) {
       const local=d.mode!=='1', web=d.stage==='2', active=d.stage==='3';
       const key=[active?'manage':local&&d.stage==='0'?'maps':'meta',local?'launch':'web',web?'seo':local?'online':'web',web?'google':'web',active?'manage':web?'seo':'advice'][d.goal];
       const [name,price,why,detail]=offers[key];
-      return show('<small>Suggested first step</small><h2>'+name+'</h2><p>'+why+'. '+detail+'</p><a class="btn hot" href="'+key+'.html">From '+money(price)+(key==='manage'?'/month':'')+' ↗</a><p class="note">Ad budgets are separate.</p>');
+      return show('<small>Suggested first step</small><h2>'+name+'</h2><p>'+why+'. '+detail+'</p><a class="btn hot" href="'+key+'.html">'+(key==='web'?'Flat fee · ':'From ')+money(price)+(key==='manage'?'/month':'')+' ↗</a><p class="note">Ad budgets are separate.</p>');
     }
     if(form.id==='studio'){
       const action=form.querySelector('select');
@@ -82,7 +83,7 @@ if(form) {
       return show('<small>Illustrative social post</small><div class="art" style="background:'+c+';color:'+ink+'"><small>'+esc(d.business)+'</small><strong>'+esc(line)+'</strong><b>'+esc(copy)+' ↗</b></div><small>Search ad preview</small><h3>'+esc(d.offer+' | '+d.business)+'</h3><p>'+esc(line+' '+copy+'.')+'</p><p>Track '+['confirmed WhatsApp orders','attended appointments','accepted quotes','visits that lead to enquiries'][d.action]+'.</p>'+send('Campaign idea for '+d.business+': '+line+' '+copy+' • '+c));
     }
     const titles={review:'Free review request',quote:'Custom quote',checkout:'Guest order request'};
-    const lines=Object.entries(d).map(([k,v])=>k==='item'?offers[v][0]+' — estimated '+money(offers[v][1])+' (deposit '+money(offers[v][1]/4)+')':v);
+    const lines=Object.entries(d).map(([k,v])=>k==='item'?offers[v][0]+(v==='web'?' — flat fee ':' — estimated ')+money(offers[v][1])+' (deposit '+money(offers[v][1]/4)+')':v);
     const msg=[titles[form.id],...lines].filter(Boolean).join('\n');
     show('<h3>Ready to send</h3><p style="white-space:pre-line">'+esc(msg)+'</p><p>Nothing has been submitted yet. Send this request using one of the options below.</p>'+send(msg));
   };

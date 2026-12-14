@@ -9,7 +9,7 @@ Connect a persistent Upstash Redis database via Vercel Marketplace. Use separate
 Checkout prepares a request. The customer chooses where to send it. After agreeing scope and price, run these commands on a trusted operator machine with matching environment variables. Record the operator reference separately. Share the private customer code securely with the customer. Anyone with the code can view and approve that order. For lost codes, revoke the old record before reissuing access. Use only protected HTTPS delivery links. Keep personal data out of service titles.
 
 ```
-node scripts/orders.mjs new "One-page website" 349
+node scripts/orders.mjs new "Website development" 34
 node scripts/orders.mjs show REFERENCE
 node scripts/orders.mjs paid REFERENCE deposit
 node scripts/orders.mjs draft REFERENCE https://example.org/protected-draft
